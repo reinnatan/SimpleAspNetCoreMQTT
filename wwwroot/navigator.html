@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>SignalR HTML Client</title>
+</head>
+<body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IoT Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+}
+
+header {
+  background: #0d6efd;
+  color: white;
+  padding: 15px;
+  text-align: center;
+  font-size: 20px;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+.card h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #666;
+}
+
+.value {
+  font-size: 36px;
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+.unit {
+  font-size: 14px;
+  color: #999;
+}
+
+.status {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  color: white;
+  font-size: 14px;
+}
+
+.online { background: #28a745; }
+.offline { background: #dc3545; }
+
+footer {
+  text-align: center;
+  padding: 10px;
+  color: #aaa;
+  font-size: 12px;
+}
+</style>
+<header>
+  🌐 IoT Monitoring Dashboard
+</header>
+
+</head>
+
+<body>
+
+
+
+<section class="dashboard">
+  <div class="card">
+    <h3>Temperature</h3>
+    <div class="value" id="temp">--</div>
+    <div class="unit">°C</div>
+  </div>
+
+  <div class="card">
+    <h3>Humidity</h3>
+    <div class="value" id="hum">--</div>
+    <div class="unit">%</div>
+  </div>
+
+  <div class="card">
+    <h3>Device Status</h3>
+    <span class="status offline" id="status">Offline</span>
+  </div>
+
+</section>
+
+<footer>
+  IoT Dashboard © 2026
+</footer>
+
+
+
+
+
+
+<!--
+
+  <h2>SignalR Test</h2>
+
+  <input id="messageInput" placeholder="Message" />
+  <button onclick="send()">Send</button>
+
+  <ul id="messages"></ul>
+  -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr/dist/browser/signalr.min.js"></script>
+  <script>
+  const connection = new signalR.HubConnectionBuilder()
+    .withUrl("http://localhost:5299/mqttHub")
+    .withAutomaticReconnect()
+    .build();
+
+  connection.on("ReceiveMessage", (user, message) => {
+      const li = document.createElement("li");
+      li.textContent = `${user}: ${message}`;
+      document.getElementById("messages").appendChild(li);
+  });
+
+  connection.on("UpdateFromMQTT", (user, message) => {
+      /*
+      const li = document.createElement("li");
+      li.textContent = `${user}`;
+      document.getElementById("messages").appendChild(li);
+      */
+  });
+
+   connection.on('connect', () => {
+      document.getElementById('status').innerText = 'Connected';
+      document.getElementById('status').classList.remove('offline');
+      document.getElementById('status').classList.add('online');
+    });
+
+    connection.on('close', () => {
+      document.getElementById('status').innerText = 'Disconnected';
+      document.getElementById('status').classList.remove('online');
+      document.getElementById('status').classList.add('offline');
+    });
+
+    connection.on('offline', () => {
+      document.getElementById('status').innerText = 'Disconnected';
+      document.getElementById('status').classList.remove('online');
+      document.getElementById('status').classList.add('offline');
+    });
+
+  connection.on("UpdateHumidity", (user, message) => {
+      //const li = document.createElement("li");
+      //li.textContent = `${user}`;
+         document.getElementById('status').innerText = 'Connected';
+      document.getElementById('status').classList.remove('offline');
+      document.getElementById('status').classList.add('online');
+      document.getElementById("hum").innerHTML ="<b>"+user+"</b>";
+  });
+
+  connection.on("UpdateTemprature", (user, message) => {
+      //const li = document.createElement("li");
+      //li.textContent = `${user}`;
+         document.getElementById('status').innerText = 'Connected';
+      document.getElementById('status').classList.remove('offline');
+      document.getElementById('status').classList.add('online');
+      document.getElementById("temp").innerHTML ="<b>"+user+"</b>";
+  });
+
+
+
+  connection.start()
+    .then(() => {
+    })
+    .catch(err => {
+       document.getElementById('status').innerText = 'Disconnected';
+      document.getElementById('status').classList.remove('online');
+      document.getElementById('status').classList.add('offline');
+    });
+
+  function send() {
+    const msg = document.getElementById("messageInput").value;
+    connection.invoke("SendMessage", "Browser", msg);
+  }
+</script>
+</body>
+</html>
