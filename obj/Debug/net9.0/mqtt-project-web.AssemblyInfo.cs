@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("mqtt-project-web")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+720a70d33366754874fbb07e4886ea8a70864c8d")]
 [assembly: System.Reflection.AssemblyProductAttribute("mqtt-project-web")]
 [assembly: System.Reflection.AssemblyTitleAttribute("mqtt-project-web")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
